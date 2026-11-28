@@ -32,8 +32,9 @@ public:
     void setEcho(JAISoundHandle *handlePtr, f32 mix);
     virtual void loop();
 
-    static void setKillSwAll(bool killSw);
+    static void frameWorkAll();
     static void initAll();
+    static void setKillSwAll(bool killSw);
 
     static T *smStart;
     static T *smEnd;

@@ -3,6 +3,7 @@
 #include "Inagaki/GameSoundMgr.h"
 #include "Inagaki/GameMapSoundMgr.h"
 #include "Inagaki/GameMapSoundMgr.h"
+#include "Inagaki/GameAudioMgr.h"
 #include "JSystem/JAudio/System/JASAudioThread.h"
 #include "JSystem/JAudio/System/JASWaveArcLoader.h"
 #include "JSystem/JAudio/System/JASWaveBank.h"
@@ -69,7 +70,25 @@ void Main::initRaceSound() {
     updateBgmVolume(0);
 }
 
-void Main::frameWork() {}
+void Main::frameWork() {
+    checkResetInner();
+    checkBgm();
+    CharacterSoundMgr::frameWorkAll();
+    KartSoundMgr::frameWorkAll();
+    ObjectSoundMgr::frameWorkAll();
+    RockSoundMgr::frameWorkAll();
+    NpcCarSoundMgr::frameWorkAll();
+    ShoreSoundMgr::frameWorkAll();
+    checkThunderMode();
+    checkCourceOnRace();
+    checkSection();
+
+    JAUSoundMgr* mgr = mMgr;
+
+    mgr->calc();
+    mgr->mixOut();
+    _80++;
+}
 
 void Main::changeSection(u32) {}
 
