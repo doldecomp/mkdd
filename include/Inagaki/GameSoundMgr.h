@@ -33,6 +33,7 @@ public:
     virtual void loop();
 
     static void setKillSwAll(bool killSw);
+    static void initAll();
 
     static T *smStart;
     static T *smEnd;

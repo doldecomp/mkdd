@@ -144,7 +144,19 @@ private:
     JAISoundHandle _24[4];        //
     JAISoundHandle _34[4];        //
     FxLineConfig *mConfig;        // 44
-    u8 mState;                    // 48
+    union {
+        u8 raw;                   // 48
+        struct {
+            u8 b0 : 1;
+            u8 b1 : 1;
+            u8 b2 : 1;
+            u8 b3 : 1;
+            u8 b4 : 1;
+            u8 b5 : 1;
+            u8 b6 : 1;
+            u8 b7 : 1;
+        } flags;
+    } mState;
     u8 _padding[3];               //
     PAUSE_STATUS mPauseStatus;    // 4C
     int _50;                      //
@@ -158,7 +170,8 @@ private:
     JAISoundHandle _84[4];        // 
     u8 _94[0x9c - 0x94];          //
     f32 _9c;                      // mBgmVolume?
-    u8 _a0[0xa8 - 0xa0];          //
+    f32 _a0;                      //
+    u8 _a4[0xa8 - 0xa4];          //
 
 }; // Size: 0xa8
 

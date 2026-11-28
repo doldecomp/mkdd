@@ -1,5 +1,8 @@
 #include "Inagaki/GameAudioMain.h"
 
+#include "Inagaki/GameSoundMgr.h"
+#include "Inagaki/GameMapSoundMgr.h"
+#include "Inagaki/GameMapSoundMgr.h"
 #include "JSystem/JAudio/System/JASAudioThread.h"
 #include "JSystem/JAudio/System/JASWaveArcLoader.h"
 #include "JSystem/JAudio/System/JASWaveBank.h"
@@ -20,10 +23,51 @@ void Main::bootDSP() {
 }
 
 bool Main::isActive() {
-    return mState & 0x10;
+    return mState.raw & 0x10;
 }
 
-void Main::initRaceSound() {}
+void Main::initRaceSound() {
+    if(_70){
+        _70->stop(0);
+    }
+
+    mState.flags.b2 = false;
+    mState.flags.b4 = false;
+
+    CharacterSoundMgr::initAll();
+    KartSoundMgr::initAll();
+    ObjectSoundMgr::initAll();
+    RockSoundMgr::initAll();
+    NpcCarSoundMgr::initAll();
+    ShoreSoundMgr::initAll();
+    CoasterSoundMgr::initAll();
+    MapSoundObjectMgr::initAll();
+    CircleSoundMgr::initAll();
+
+    u8 parameters = Parameters::getPlayerMode();
+
+    switch(parameters)
+    {
+        case 0:
+            setRaceSeVolume(GA_PLAY_SE_VOLUME_1P, 0);
+            break;
+
+        case 1:
+            setRaceSeVolume(GA_PLAY_SE_VOLUME_2P, 0);
+            break;
+
+        case 2:
+            setRaceSeVolume(GA_PLAY_SE_VOLUME_3P, 0);
+            break;
+
+        case 3:
+            setRaceSeVolume(GA_PLAY_SE_VOLUME_4P, 0);
+            break;
+    }
+
+    _a0 = 1.f;
+    updateBgmVolume(0);
+}
 
 void Main::frameWork() {}
 
