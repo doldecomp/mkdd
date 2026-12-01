@@ -1,9 +1,12 @@
 #include "Inagaki/GameAudioMain.h"
 
+#include "Inagaki/GameAudioAudience.h"
 #include "Inagaki/GameSoundMgr.h"
 #include "Inagaki/GameMapSoundMgr.h"
 #include "Inagaki/GameMapSoundMgr.h"
 #include "Inagaki/GameAudioMgr.h"
+#include "JSystem/JAudio/JAUAudioArchive.h"
+#include "JSystem/JAudio/JAUSectionHeap.h"
 #include "JSystem/JAudio/System/JASAudioThread.h"
 #include "JSystem/JAudio/System/JASWaveArcLoader.h"
 #include "JSystem/JAudio/System/JASWaveBank.h"
@@ -90,9 +93,73 @@ void Main::frameWork() {
     _80++;
 }
 
-void Main::changeSection(u32) {}
+static bool newSection(JAUSectionHeap* sectionHeap, CustomAudience<4>* audience)
+{
+    JAUSection* section = sectionHeap->pushNewSection();
+    JAUAudioArcLoader loader(section);
 
-void Main::checkSection() {}
+    loader.load(audience);
+    section->finishBuild();
+
+    mLastBaaPointer = audience;
+}
+
+void Main::changeSection(u32 r4) {
+    // _a4 = 0;
+    // bool same = false;
+
+    // if(mLastBaaPointer != &mAudience[r4])
+    // {
+    //     same = true;
+    // }
+    // else {
+    //     if(mSectionHeap->getNumSections() != 1)
+    //     {
+    //         mSectionHeap->popSection();
+    //     }
+    //     else {
+    //         mSectionHeap->pushNewSection();
+    //         JAUAudioArcLoader arcLoader(mSectionHeap);
+
+    //         arcLoader.load(mAudience);
+
+    //         mSectionHeap->finishBuild();
+
+    //         mLastBaaPointer = mAudience;
+    //         same = true;
+    //     }
+    // }
+    // if(same)
+    // {
+    //     _a4 = &mAudience[r4];
+    // }
+
+}
+
+void Main::checkSection() {
+    CustomAudience<4>* audience = _a4;
+    bool resetAudience;
+    if(audience == nullptr)
+    {
+        return;
+    }
+
+    if(GameAudio::mLastBaaPointer == audience)
+    {
+        resetAudience = true;
+    }
+    else if(mSectionHeap->getNumSections() != 1 && !mSectionHeap->popSection()){
+        resetAudience = false;
+    }
+    else {
+        newSection(mSectionHeap, audience);
+        resetAudience = true;
+    }
+
+    if(resetAudience) {
+        _a4 = nullptr;
+    }
+}
 
 bool Main::isWaveLoaded(WS_ID id) {
     JAUSectionHeap* sectionHeap = JASGlobalInstance<JAUSectionHeap>::sInstance;

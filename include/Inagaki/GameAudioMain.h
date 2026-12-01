@@ -140,7 +140,8 @@ private:
     CustomSoundTable *mTable;     // 0C
     u8 _10[4];                    //
     JAUSectionHeap *mSectionHeap; // 14
-    u8 _18[0x24 - 0x18];          //
+    void* _18;
+    u8 _1c[0x24 - 0x1c];          //
     JAISoundHandle _24[4];        //
     JAISoundHandle _34[4];        //
     FxLineConfig *mConfig;        // 44
@@ -171,7 +172,7 @@ private:
     u8 _94[0x9c - 0x94];          //
     f32 _9c;                      // mBgmVolume?
     f32 _a0;                      //
-    u8 _a4[0xa8 - 0xa4];          //
+    CustomAudience<4> *_a4;                      //
 
 }; // Size: 0xa8
 
