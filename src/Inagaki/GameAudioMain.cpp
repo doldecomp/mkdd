@@ -181,7 +181,41 @@ bool Main::isWaveLoaded(WS_ID id) {
 
 void Main::checkCourceOnRace() {}
 
-void Main::setPause(PAUSE_STATUS) {}
+void Main::setPause(PAUSE_STATUS status) {
+    if(mPauseStatus == status)
+    {
+        return;
+    }
+
+    if(mPauseStatus != PAUSE_STATUS_PAUSE &&
+        (status == PAUSE_STATUS_RESUME || status == PAUSE_STATUS_STOP))
+    {
+        return;
+    }
+
+    mPauseStatus = status;
+    switch(status)
+    {
+        case PAUSE_STATUS_PAUSE:
+            _a0 = 0.30708662f;
+            SoundMgr<KartSoundMgr>::pauseAll(true);
+            SoundMgr<CharacterSoundMgr>::pauseAll(true);
+            updateBgmVolume(30);
+            break;
+        case PAUSE_STATUS_RESUME:
+            _a0 = 1.f;
+            SoundMgr<KartSoundMgr>::pauseAll(false);
+            SoundMgr<CharacterSoundMgr>::pauseAll(false);
+            updateBgmVolume(30);
+            break;
+        case PAUSE_STATUS_STOP:
+            SoundMgr<KartSoundMgr>::stopAll();
+            SoundMgr<CharacterSoundMgr>::stopAll();
+            break;
+        default:
+            break;
+    }
+}
 
 void Main::startSequenceBgm(u32) {}
 

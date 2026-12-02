@@ -31,7 +31,9 @@ public:
 
     enum PAUSE_STATUS
     {
-        // TODO
+        PAUSE_STATUS_RESUME,
+        PAUSE_STATUS_PAUSE,
+        PAUSE_STATUS_STOP
     };
 
     Main();
