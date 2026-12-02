@@ -230,7 +230,14 @@ void Main::stopSequenceBgm(u32 fadeout) {
 
 }
 
-u32 Main::getPlayingSequenceID() {}
+u32 Main::getPlayingSequenceID() {
+    if(_6c.isSoundAttached())
+    {
+        return _6c->getID();
+    }
+
+    return -1;
+}
 
 void Main::prepareStreamBgm(u32) {}
 
