@@ -219,7 +219,16 @@ void Main::setPause(PAUSE_STATUS status) {
 
 void Main::startSequenceBgm(u32) {}
 
-void Main::stopSequenceBgm(u32) {}
+void Main::stopSequenceBgm(u32 fadeout) {
+    if(!_6c.isSoundAttached())
+    {
+        return;
+    }
+    // Same as in CharacterSoundMgr, operator-> is called twice
+    JAISound* _ = _6c.operator->();
+    _6c->stop(fadeout);
+
+}
 
 u32 Main::getPlayingSequenceID() {}
 
