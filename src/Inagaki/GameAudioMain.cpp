@@ -243,9 +243,27 @@ void Main::prepareStreamBgm(u32) {}
 
 void Main::startStreamBgm(u32) {}
 
-void Main::stopStreamBgm(u32) {}
+void Main::stopStreamBgm(u32 fadeout) {
+        if(!_68.isSoundAttached())
+    {
+        return;
+    }
+    // Same as in CharacterSoundMgr, operator-> is called twice
+    JAISound* _ = _68.operator->();
+    _68->stop(fadeout);
+}
 
-u32 Main::getPlayingStreamID() {}
+u32 Main::getPlayingStreamID() {
+    if(_68.isSoundAttached())
+    {
+        if(_68->getCount() != 0u)
+        {
+            return _68->getID();
+        }
+    }
+
+    return -1;
+}
 
 void Main::setInvincibleBgm(u8, u8) {}
 
