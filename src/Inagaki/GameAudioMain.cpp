@@ -294,7 +294,19 @@ void Main::stopSystemSe(u32 se) {
     }
 }
 
-void Main::startRaceSystemSe(u32) {}
+void Main::startRaceSystemSe(u32 se) {
+    if(Parameters::getDemoMode() || (u8)Parameters::getRaceMode() == 3)
+    {
+        return;
+    }
+
+    JAISoundHandle* handle = _94->getHandleSoundID(se);
+    if(handle == NULL)
+    {
+        handle = _94->getFreeHandle();
+    }
+    mMgr->startSound(se, handle, NULL);
+}
 
 void Main::startKartSystemSe(u8, u32) {}
 
