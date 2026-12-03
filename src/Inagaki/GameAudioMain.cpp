@@ -286,7 +286,13 @@ void Main::startSystemSe(u32 se) {
     mMgr->startSound(se, handle, NULL);
 }
 
-void Main::stopSystemSe(u32) {}
+void Main::stopSystemSe(u32 se) {
+    JAISoundHandle* handle = _94->getHandleSoundID(se);
+    if(handle && handle->isSoundAttached())
+    {
+        handle->operator->()->stop();
+    }
+}
 
 void Main::startRaceSystemSe(u32) {}
 
