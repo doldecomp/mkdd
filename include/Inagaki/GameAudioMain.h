@@ -6,6 +6,7 @@
 
 #include "Inagaki/GameAudioAudience.h"
 #include "JSystem/JAudio/Interface/JAISound.h"
+#include "JSystem/JAudio/Interface/JAISoundHandles.h"
 #include "kartEnums.h"
 #include "Inagaki/GameAudioFxConfig.h"
 #include "Inagaki/GameSoundTable.h"
@@ -171,10 +172,11 @@ private:
     u8 _74[0x80 - 0x74];          //
     u32 _80;                      // mFrameCount?
     JAISoundHandle _84[4];        // 
-    u8 _94[0x9c - 0x94];          //
+    JAISoundHandles* _94;
+    u8 _98[4];                    //
     f32 _9c;                      // mBgmVolume?
     f32 _a0;                      //
-    CustomAudience<4> *_a4;                      //
+    CustomAudience<4> *_a4;       //
 
 }; // Size: 0xa8
 

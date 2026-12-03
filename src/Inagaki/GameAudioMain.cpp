@@ -5,6 +5,8 @@
 #include "Inagaki/GameMapSoundMgr.h"
 #include "Inagaki/GameMapSoundMgr.h"
 #include "Inagaki/GameAudioMgr.h"
+#include "JSystem/JAudio/Interface/JAISound.h"
+#include "JSystem/JAudio/Interface/JAISoundHandles.h"
 #include "JSystem/JAudio/JAUAudioArchive.h"
 #include "JSystem/JAudio/JAUSectionHeap.h"
 #include "JSystem/JAudio/System/JASAudioThread.h"
@@ -273,7 +275,16 @@ void Main::startInvincibleBgm(u8, bool) {}
 
 void Main::checkBgm() {}
 
-void Main::startSystemSe(u32) {}
+void Main::startSystemSe(u32 se) {
+    JAISoundHandle* handle;
+
+    handle = _94->getHandleSoundID(se);
+    if(handle == NULL)
+    {
+        handle = _94->getFreeHandle();
+    }
+    mMgr->startSound(se, handle, NULL);
+}
 
 void Main::stopSystemSe(u32) {}
 
