@@ -6,6 +6,7 @@
 
 #include "Inagaki/GameAudioAudience.h"
 #include "JSystem/JAudio/Interface/JAISound.h"
+#include "JSystem/JAudio/Interface/JAISoundHandles.h"
 #include "kartEnums.h"
 #include "Inagaki/GameAudioFxConfig.h"
 #include "Inagaki/GameSoundTable.h"
@@ -31,7 +32,9 @@ public:
 
     enum PAUSE_STATUS
     {
-        // TODO
+        PAUSE_STATUS_RESUME,
+        PAUSE_STATUS_PAUSE,
+        PAUSE_STATUS_STOP
     };
 
     Main();
@@ -140,11 +143,24 @@ private:
     CustomSoundTable *mTable;     // 0C
     u8 _10[4];                    //
     JAUSectionHeap *mSectionHeap; // 14
-    u8 _18[0x24 - 0x18];          //
+    void* _18;
+    u8 _1c[0x24 - 0x1c];          //
     JAISoundHandle _24[4];        //
     JAISoundHandle _34[4];        //
     FxLineConfig *mConfig;        // 44
-    u8 mState;                    // 48
+    union {
+        u8 raw;                   // 48
+        struct {
+            u8 b0 : 1;
+            u8 b1 : 1;
+            u8 b2 : 1;
+            u8 b3 : 1;
+            u8 b4 : 1;
+            u8 b5 : 1;
+            u8 b6 : 1;
+            u8 b7 : 1;
+        } flags;
+    } mState;
     u8 _padding[3];               //
     PAUSE_STATUS mPauseStatus;    // 4C
     int _50;                      //
@@ -153,12 +169,16 @@ private:
     JAISoundHandle _68;           //
     JAISoundHandle _6c;           //
     JAISoundHandle _70;           //
-    u8 _74[0x80 - 0x74];          //
+    u8 _74[0x78 - 0x74];          //
+    u32 _78;
+    u32 _7c;
     u32 _80;                      // mFrameCount?
     JAISoundHandle _84[4];        // 
-    u8 _94[0x9c - 0x94];          //
+    JAISoundHandles* _94;
+    u8 _98[4];                    //
     f32 _9c;                      // mBgmVolume?
-    u8 _a0[0xa8 - 0xa0];          //
+    f32 _a0;                      //
+    CustomAudience<4> *_a4;       //
 
 }; // Size: 0xa8
 
