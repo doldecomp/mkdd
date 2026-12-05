@@ -12,6 +12,7 @@
 #include "JSystem/JAudio/System/JASAudioThread.h"
 #include "JSystem/JAudio/System/JASWaveArcLoader.h"
 #include "JSystem/JAudio/System/JASWaveBank.h"
+#include "JSystem/JUtility/JUTAssert.h"
 
 namespace GameAudio {
 
@@ -219,7 +220,64 @@ void Main::setPause(PAUSE_STATUS status) {
     }
 }
 
-void Main::startSequenceBgm(u32) {}
+void Main::startSequenceBgm(u32 se) {
+    u8 pTrack = mTable->getPTrack(se);
+    JAISoundHandle* handle;
+    switch(pTrack)
+    {
+    case 2:
+        if(GameAudioParameters::getDemoMode() != 0)
+        {
+            return;
+        }
+        handle = &_70;
+        if(_6c.isSoundAttached())
+        {
+            _6c->getAuxiliary().moveVolume(0.f, 5);
+        }
+        mState.flags.b2 = 1;
+    case 1:
+        handle = &_6c;
+        break;
+    default:
+        #line 756
+        JUT_ASSERT_MSG(false, "Main::startSequenceBgm Track Error!!\n");
+        break;
+    }
+
+    mMgr->startSound(se, handle, NULL);
+    if(!handle->isSoundAttached())
+    {
+        JUT_WARNING_F(false, "GameAudioMain : startSequenceBgm failed\n");
+    }
+
+    switch(se)
+    {
+        case 0x01000001:
+        _a4 = NULL;
+        bool resetAudience;
+        if(GameAudio::mLastBaaPointer == mAudience)
+        {
+            resetAudience = true;
+        }
+        else if(mSectionHeap->getNumSections() != 1 && !mSectionHeap->popSection()){
+            resetAudience = false;
+        }
+        else {
+            newSection(mSectionHeap, mAudience);
+            resetAudience = true;
+        }
+
+        if(resetAudience)
+        {
+            _a4 = reinterpret_cast<CustomAudience<4>*>((reinterpret_cast<u32*>(_18) + 1));
+
+        }
+        _50 = 2;
+        updateBgmVolume(0);
+    break;
+    }
+}
 
 void Main::stopSequenceBgm(u32 fadeout) {
     if(!_6c.isSoundAttached())
@@ -243,7 +301,87 @@ u32 Main::getPlayingSequenceID() {
 
 void Main::prepareStreamBgm(u32) {}
 
-void Main::startStreamBgm(u32) {}
+void Main::startStreamBgm(u32 se) {
+    u8 demoMode = Parameters::getDemoMode();
+    if(demoMode == 1)
+    {
+        return;
+    }
+
+    u8 entryKartCount;
+    u8 goalKartCount;
+
+    switch(se)
+    {
+    case 0x0200002f:
+        if(_7c - 0x02000000 == 0x20)
+        {
+            entryKartCount = KartSoundMgr::smEntryKartCount;
+            goalKartCount = KartSoundMgr::smGoalKartCount;
+
+            if(entryKartCount == goalKartCount){
+                se = 0x0200002f;
+            }
+            else {
+                se = 0x02000020;
+            }
+        }
+    default:
+        if(_50 != 4 || (se - 0x02000000) == 0x2C)
+        {
+            if(_6c.isSoundAttached())
+            {
+                JAISoundID id =_6c.operator->()->getID();
+
+                if(se >= 0x02000010 && se <= 0x2000001f)
+                {
+                    _78 = se;
+                    return;
+                }
+
+                if(se - 0x02000000)
+                {
+                    _6c.operator->()->getAuxiliary().moveVolume(0.f, 0);
+                    _78 = 0;
+                }
+            }
+
+            if(_68.isSoundAttached())
+            {
+                _68.operator->()->status_.unlockIfLocked();
+                _7c = NULL;
+            }
+            else {
+                mMgr->startSound(se, &_68, NULL);
+            }
+        }
+        break;
+    case 0x02000030:
+        if(_7c - 0x02000000 == 0x21)
+        {
+            if(KartSoundMgr::smEntryKartCount == KartSoundMgr::smGoalKartCount){
+                se = 0x02000030;
+            }
+            else {
+                se = 0x02000021;
+            }
+        }
+    case 0x02000024:
+        if(_68.isSoundAttached())
+        {
+            u32 id = _68.operator->()->getID();
+            if(id - 0x02000000 == 0x23)
+            {
+                id = _7c;
+                if(id - 0x02000000 == 0x24)
+                {
+                    _7c = NULL;
+                    return;
+                }
+            }
+        }
+    }
+}
 
 void Main::stopStreamBgm(u32 fadeout) {
         if(!_68.isSoundAttached())
@@ -271,7 +409,48 @@ void Main::setInvincibleBgm(u8, u8) {}
 
 void Main::clearInvincibleBgm(u8, u8) {}
 
-void Main::startInvincibleBgm(u8, bool) {}
+void Main::startInvincibleBgm(u8 r4, bool r5) {
+    u32 id = 0;
+    switch(r4)
+    {
+        case 1:
+            id = 0x01000009;
+            break;
+        case 2:
+            id = 0x0100000B;
+            break;
+    }
+
+    if(id == 0)
+    {
+        return;
+    }
+
+    if(!r5)
+    {
+        if(!_6c.isSoundAttached())
+        {
+            return;
+        }
+        if(id == _6c.operator->()->getID())
+        {
+            return;
+        }
+    }
+
+    startSequenceBgm(id);
+
+    if(!_6c.isSoundAttached())
+    {
+        return;
+    }
+
+    if(!mState.flags.b4){
+        return;
+    }
+
+    _6c.operator->()->getAuxiliary().moveVolume(0.f, 0);
+}
 
 void Main::checkBgm() {}
 

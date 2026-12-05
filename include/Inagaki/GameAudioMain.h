@@ -169,7 +169,9 @@ private:
     JAISoundHandle _68;           //
     JAISoundHandle _6c;           //
     JAISoundHandle _70;           //
-    u8 _74[0x80 - 0x74];          //
+    u8 _74[0x78 - 0x74];          //
+    u32 _78;
+    u32 _7c;
     u32 _80;                      // mFrameCount?
     JAISoundHandle _84[4];        // 
     JAISoundHandles* _94;
